@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Agent Dashboard
 
-## Getting Started
+Real-time visibility into AI agent work for solarOS development.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- 🔴 Live session tracking (what agents are working on)
+- 📋 Activity feed (real-time updates)
+- ❓ Question/answer visibility
+- 📊 Phase tracking (planning, building, reviewing)
+
+## Setup
+
+### 1. Create Supabase Project
+
+Create a new Supabase project and run the schema:
+
+```sql
+-- Copy contents of supabase-schema.sql and run in SQL editor
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure Environment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env.local
+# Edit .env.local with your Supabase credentials
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. Run Development Server
 
-## Learn More
+```bash
+pnpm dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 4. Deploy to Vercel
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+vercel
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## API Endpoints
 
-## Deploy on Vercel
+### Sessions
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `GET /api/sessions` - List all sessions
+- `POST /api/sessions` - Create/update a session
+- `DELETE /api/sessions?session_key=xxx` - End a session
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Activity
+
+- `GET /api/activity` - List recent activity
+- `GET /api/activity?session_key=xxx` - Activity for specific session
+- `POST /api/activity` - Log an activity
+
+## Usage from OpenClaw
+
+When starting work on a feature:
+
+```bash
+curl -X POST https://agent-dashboard.vercel.app/api/sessions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_key": "dot-main",
+    "feature_module": "field-service",
+    "feature_name": "work-order-crud",
+    "phase": "building",
+    "status": "active",
+    "current_task": "Creating WorkOrder API routes"
+  }'
+```
+
+Log activity:
+
+```bash
+curl -X POST https://agent-dashboard.vercel.app/api/activity \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_key": "dot-main",
+    "event_type": "task_complete",
+    "message": "Finished WorkOrder CRUD API"
+  }'
+```
